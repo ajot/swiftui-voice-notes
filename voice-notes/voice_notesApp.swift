@@ -2,10 +2,9 @@
 //  voice_notesApp.swift
 //  voice-notes
 //
-//  Created by Amit on 12/18/25.
-//
 
 import SwiftUI
+import SwiftData
 
 @main
 struct voice_notesApp: App {
@@ -13,5 +12,6 @@ struct voice_notesApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: VoiceNote.self)
     }
 }
