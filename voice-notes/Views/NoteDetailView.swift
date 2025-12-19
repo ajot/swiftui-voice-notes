@@ -7,6 +7,11 @@ import SwiftUI
 import SwiftData
 import UIKit
 
+enum TranscriptionEngineOption: String, CaseIterable {
+    case apple = "Apple"
+    case whisper = "Whisper"
+}
+
 struct NoteDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -15,6 +20,7 @@ struct NoteDetailView: View {
 
     @State private var showingDeleteConfirmation = false
     @State private var showingCopiedFeedback = false
+    @State private var selectedEngine: TranscriptionEngineOption = .apple
 
     var body: some View {
         ScrollView {
@@ -134,18 +140,40 @@ struct NoteDetailView: View {
                 if note.isTranscribing {
                     ProgressView()
                         .scaleEffect(0.8)
-                } else if note.transcription == nil {
+                }
+            }
+
+            if note.transcription == nil && !note.isTranscribing {
+                VStack(spacing: 12) {
+                    Picker("Engine", selection: $selectedEngine) {
+                        ForEach(TranscriptionEngineOption.allCases, id: \.self) { engine in
+                            Text(engine.rawValue).tag(engine)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: selectedEngine) { _, newValue in
+                        switch newValue {
+                        case .apple:
+                            viewModel.transcriptionService.setEngine(AppleTranscriptionEngine())
+                        case .whisper:
+                            viewModel.transcriptionService.setEngine(WhisperTranscriptionEngine())
+                        }
+                    }
+
                     Button {
                         Task {
                             await viewModel.transcribe(note: note)
                         }
                     } label: {
                         Label("Transcribe", systemImage: "text.quote")
-                            .font(.caption)
                     }
                     .buttonStyle(.bordered)
                     .disabled(!viewModel.permissionManager.speechPermission.isGranted)
                 }
+                .padding()
+                .frame(maxWidth: .infinity)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
 
             if let transcription = note.transcription {
@@ -174,15 +202,7 @@ struct NoteDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-            } else if !note.isTranscribing {
-                Text("Tap 'Transcribe' to convert this recording to text")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-            } else {
+            } else if note.isTranscribing {
                 HStack {
                     Spacer()
                     VStack(spacing: 8) {

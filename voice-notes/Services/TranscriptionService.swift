@@ -8,9 +8,7 @@ import Foundation
 @Observable
 class TranscriptionService {
     /// Current transcription engine (default: Apple)
-//    var engine: TranscriptionEngine = AppleTranscriptionEngine()
-    var engine: TranscriptionEngine = WhisperTranscriptionEngine()
-
+    var engine: TranscriptionEngine = AppleTranscriptionEngine()
 
     var isTranscribing = false
     var errorMessage: String?
