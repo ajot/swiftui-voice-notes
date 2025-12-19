@@ -5,6 +5,7 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct NoteDetailView: View {
     @Environment(\.modelContext) private var modelContext
@@ -13,6 +14,7 @@ struct NoteDetailView: View {
     @Bindable var viewModel: VoiceNotesViewModel
 
     @State private var showingDeleteConfirmation = false
+    @State private var showingCopiedFeedback = false
 
     var body: some View {
         ScrollView {
@@ -147,12 +149,31 @@ struct NoteDetailView: View {
             }
 
             if let transcription = note.transcription {
-                Text(transcription)
-                    .font(.body)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(transcription)
+                        .font(.body)
+
+                    Divider()
+
+                    Button {
+                        UIPasteboard.general.string = transcription
+                        showingCopiedFeedback = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            showingCopiedFeedback = false
+                        }
+                    } label: {
+                        HStack {
+                            Image(systemName: showingCopiedFeedback ? "checkmark" : "doc.on.doc")
+                            Text(showingCopiedFeedback ? "Copied!" : "Copy transcript")
+                        }
+                        .font(.caption)
+                        .foregroundStyle(showingCopiedFeedback ? .green : .blue)
+                    }
+                }
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
             } else if !note.isTranscribing {
                 Text("Tap 'Transcribe' to convert this recording to text")
                     .font(.caption)
