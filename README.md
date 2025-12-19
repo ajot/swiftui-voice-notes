@@ -14,8 +14,6 @@ This project was an experiment in **learning while building**. Every architectur
 
 The app itself is simple. The learning captured along the way is the real value.
 
-For the full story of how this was built, see [BLOG-POST.md](BLOG-POST.md).
-
 ---
 
 ## What You'll Learn
@@ -148,11 +146,13 @@ The UI includes a picker to toggle between engines before transcribing.
 To use OpenAI's Whisper API for higher-quality transcription:
 
 1. Get an API key from [OpenAI](https://platform.openai.com/api-keys)
-2. Add your key in `WhisperTranscriptionEngine.swift`:
+2. Copy `Secrets.swift.example` to `Secrets.swift`
+3. Add your API key in `Secrets.swift`:
    ```swift
-   init(apiKey: String = "your-key-here")
+   static let openAIKey = "sk-your-key-here"
    ```
-3. Select "Whisper" in the engine picker before transcribing
+4. Add `Secrets.swift` to your Xcode project
+5. Select "Whisper" in the engine picker before transcribing
 
 ---
 
@@ -187,7 +187,6 @@ This project includes learning artifacts created during development:
 
 - [**ARCHITECTURE.md**](ARCHITECTURE.md) — Technology decisions and project structure
 - [**MVVM-FLOW.md**](MVVM-FLOW.md) — How data flows through the app
-- [**BLOG-POST.md**](BLOG-POST.md) — The full learning journey
 
 ---
 
