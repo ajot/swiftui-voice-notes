@@ -16,7 +16,7 @@ class WhisperTranscriptionEngine: TranscriptionEngine {
         !apiKey.isEmpty
     }
 
-    init(apiKey: String = "YOUR_OPENAI_KEY_HERE") {
+    init(apiKey: String = "") {
         self.apiKey = apiKey
     }
 
