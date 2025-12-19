@@ -3,80 +3,42 @@
 //  voice-notes
 //
 
-import Speech
+import Foundation
 
 @Observable
 class TranscriptionService {
-    private let recognizer: SFSpeechRecognizer?
-    private var recognitionTask: SFSpeechRecognitionTask?
+    /// Current transcription engine (default: Apple)
+//    var engine: TranscriptionEngine = AppleTranscriptionEngine()
+    var engine: TranscriptionEngine = WhisperTranscriptionEngine()
+
 
     var isTranscribing = false
     var errorMessage: String?
 
-    init() {
-        recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    /// Name of the current engine
+    var engineName: String {
+        engine.name
     }
 
+    /// Whether the current engine is available
     var isAvailable: Bool {
-        recognizer?.isAvailable ?? false
+        engine.isAvailable
     }
 
+    /// Switch to a different transcription engine
+    func setEngine(_ engine: TranscriptionEngine) {
+        self.engine = engine
+    }
+
+    /// Transcribe audio using the current engine
     func transcribe(audioURL: URL) async throws -> String {
-        guard let recognizer = recognizer, recognizer.isAvailable else {
-            throw TranscriptionError.recognizerUnavailable
+        guard engine.isAvailable else {
+            throw TranscriptionError.engineUnavailable
         }
 
-        return try await withCheckedThrowingContinuation { continuation in
-            let request = SFSpeechURLRecognitionRequest(url: audioURL)
-            request.shouldReportPartialResults = false
-            request.addsPunctuation = true
+        isTranscribing = true
+        defer { isTranscribing = false }
 
-            recognitionTask = recognizer.recognitionTask(with: request) { [weak self] result, error in
-                guard let self = self else { return }
-
-                if let error = error {
-                    self.isTranscribing = false
-                    continuation.resume(throwing: TranscriptionError.recognitionFailed(error.localizedDescription))
-                    return
-                }
-
-                guard let result = result else {
-                    self.isTranscribing = false
-                    continuation.resume(throwing: TranscriptionError.noResult)
-                    return
-                }
-
-                if result.isFinal {
-                    self.isTranscribing = false
-                    let transcription = result.bestTranscription.formattedString
-                    continuation.resume(returning: transcription)
-                }
-            }
-
-            isTranscribing = true
-        }
-    }
-
-    func cancelTranscription() {
-        recognitionTask?.cancel()
-        recognitionTask = nil
-        isTranscribing = false
-    }
-}
-
-enum TranscriptionError: LocalizedError {
-    case recognizerUnavailable
-    case recognitionFailed(String)
-    case noResult
-
-    var errorDescription: String? {
-        switch self {
-        case .recognizerUnavailable:
-            return "Speech recognition is not available on this device"
-        case .recognitionFailed(let message):
-            return "Transcription failed: \(message)"
-        case .noResult:
-            return "No transcription result was returned"
-        }
+        return try await engine.transcribe(audioURL: audioURL)
     }
 }
