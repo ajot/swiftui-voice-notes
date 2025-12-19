@@ -1,0 +1,11 @@
+# Secrets (never commit API keys)
+Secrets.swift
+
+# Xcode
+*.xcuserstate
+*.xcscmblueprint
+xcuserdata/
+DerivedData/
+
+# macOS
+.DS_Store

@@ -156,7 +156,7 @@ struct NoteDetailView: View {
                         case .apple:
                             viewModel.transcriptionService.setEngine(AppleTranscriptionEngine())
                         case .whisper:
-                            viewModel.transcriptionService.setEngine(WhisperTranscriptionEngine())
+                            viewModel.transcriptionService.setEngine(WhisperTranscriptionEngine(apiKey: Secrets.openAIKey))
                         }
                     }
 
